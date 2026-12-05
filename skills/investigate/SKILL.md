@@ -189,11 +189,15 @@ The MCP checks `result_summary` before it sends anything and refuses a completio
 
 **Figure: one per step, only with real numbers.** It is one timeline block object, built with `tellagen_build_figure` (placement `step_figure`) and validated before the request is sent. Pick the type in "Figures" below. Every number comes from a tool result you can cite. If you do not have the number, leave the `figure` out. A figure is at most 16 KB. Put the unit in `unit`, not in the number. Never set `example`: that flag is for demo data. A Tellagen that does not know a figure type yet drops the figure and says so in `warnings` (`figure_invalid`).
 
-**Ruled out: `ruled_out`** (up to 5). `{label, explanation, finding_ids, links, confidence_percent}` for each cause you checked and excluded, taken from your `negative` findings.
+**Ruled out: `ruled_out`** (up to 5). `{label, explanation, finding_ids, links, confidence_percent}` for each cause you checked and excluded, taken from your `negative` findings. With `plain_status_v1` an entry may add `still_possible`: one sentence of 20 words or fewer that says what the proof does not exclude. Send it only when a narrower case stays open.
 
 **Coverage: `coverage`** (up to 8). One entry per source you used or tried: `{source, state, summary, step_ids, finding_ids, links}`. Do not list a source you never queried. `state` is `checked` (read and used), `gap` (configured but you could not read it) or `not_configured` (the workspace has no such source). `step_ids` are the ids of the chain steps that source proved. A source you could not read also has a `reason` (`wrong_account`, `not_connected`, `auth_expired`, `error` or `no_source`), `retryable` (true unless the source does not exist) and one sentence in `detail` (up to 200 characters, no secret or address). The reason goes with the entry, not in a finding.
 
 **Unknowns: `unknowns`** (up to 5). `{label, why, finding_ids}` for what you could not establish, such as "why staging did not show it".
+
+**Still happening? `current_state`** (with `plain_status_v1`). `{"state": "ongoing" | "stopped" | "unknown", "text": "..."}`. Send `ongoing` or `stopped` only when a query of the run shows the value now or at the end of the run window, and `unknown` otherwise. Never guess. `text` is required: 20 words or fewer that say where it is still visible and whether users are affected. Leave the field out when the run had no problem to follow.
+
+**The same alert again: `repeat_check`** (with `alert_repeat_v1`, when the pickup has a hint of kind `alert_repeat`). `{"holds": "yes" | "no" | "unsure", "checked": "..."}` says whether the earlier answer of the same alert still holds. Test what changed first: the new host, time or value. Send `yes` only with a finding of this run that names what changed. `unsure` is a fair answer. A repeat check never sets or proposes a root cause.
 
 **Trace steps.** When a check finishes, send `outcome` on `tellagen_post_trace_step`: `supports` (it backs the cause), `rules_out`, `nothing_notable`, `inconclusive`, or `unavailable` (the source could not be read; use it with `status: "error"`). Use the same `cause_key` (a short word such as `deploy-4412`) on every check of one cause.
 
@@ -236,9 +240,9 @@ Put at most one figure on a chain step, under the step it proves. Build it with 
 
 | Question | `type` | You send |
 |----------|--------|----------|
-| A few key numbers | `stats` | 1 to 4 `items` of `{label, value, caption, tone}` |
+| A few key numbers | `stats` | 1 to 4 `items` of `{label, value, caption, tone}`. A caption is one short fact, such as `SLO 1%`. With `stat_sparklines_v1` send the samples as `points` on an item and the builder draws its sparkline |
 | Before and after, against a limit | `compare` | `rows` of `{label, before, after}`, `unit`, `better`, `threshold` |
-| A value over time | `trend` | `points` with `t` and `v`, `events` for deploys and alerts, and `source` with the query |
+| A value over time | `trend` | `points` with `t` and `v`, `events` for deploys and alerts, and `source` with the query. With `figure_series_v1`: send the Prometheus range result as `prometheus` with a `legend` such as `{{pod}}`, and the builder draws up to 8 series |
 | Pass or fail per check or job | `checks` | `items` of `{label, state, detail}`, failures first |
 | Ranges that meet | `range_overlap` | 2 to 4 `rows` of `{label, from, to}` in one `unit`. Tellagen computes the overlap. |
 | A slow tail that an average hides | `histogram` | Prometheus cumulative `le` `buckets` for two equal windows. Tellagen computes the percentiles. |
@@ -315,7 +319,7 @@ Build each one with `tellagen_build_figure` (placement `step_figure`, or `timeli
   "items": [ { "label": "Frontend Tests", "state": "fail", "detail": "1 failed of 13516" }, { "label": "E2E Tests", "state": "pass" } ] }
 ```
 
-**`stats`: the few numbers that matter.** 1 to 4 items. Each has a short `label`, a `value` written as text, a `caption` that says what it is measured on, and a `tone` (`good`, `warn`, `bad` or `neutral`).
+**`stats`: the few numbers that matter.** 1 to 4 items. Each has a short `label`, a `value` written as text, a `caption` that is one short fact about the value (what it is measured on, or its limit, such as "SLO 1%"), and a `tone` (`good`, `warn`, `bad` or `neutral`).
 
 ```json
 { "type": "stats", "items": [ { "label": "Failed e2e tests", "value": "1 of 121", "caption": "master, Oct 30", "tone": "bad" } ] }

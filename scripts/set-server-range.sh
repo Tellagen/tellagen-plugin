@@ -2,7 +2,7 @@
 # Sets the version range of @tellagen/mcp-server in every place the plugin
 # starts the server: .mcp.json and each command of hooks/hooks.json.
 #
-#   scripts/set-server-range.sh '^0.9.0'
+#   scripts/set-server-range.sh '^0.12.0'
 #
 # With no argument it prints the ranges in use and fails when they differ.
 set -eu
