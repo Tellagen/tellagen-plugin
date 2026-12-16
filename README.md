@@ -43,7 +43,7 @@ Create the key in **Settings > API Keys** with the **Local Diagnosis** preset, w
 
 ## Which server version
 
-The plugin starts `@tellagen/mcp-server@^0.12.0`: the newest 0.12 release, and not a 0.13 or later one. A plugin that pins one exact server version goes stale (installed copies keep an old protocol and an old skill). A range that follows every release would let a breaking release reach the hooks at once, which run the server on each Grafana, GitHub, `kubectl` and `gh` call with access to your stored key. The caret range follows the fixes of 0.12 and stops at the next minor version, so a plugin update raises it on purpose. The hooks start the server with `--prefer-offline`, so they use the version the server start already installed, and a hook never waits on the network when the package is in the cache.
+The plugin starts `@tellagen/mcp-server@^0.13.0`: the newest 0.13 release, and not a 0.14 or later one. A plugin that pins one exact server version goes stale (installed copies keep an old protocol and an old skill). A range that follows every release would let a breaking release reach the hooks at once, which run the server on each Grafana, GitHub, `kubectl` and `gh` call with access to your stored key. The caret range follows the fixes of 0.13 and stops at the next minor version, so a plugin update raises it on purpose. The hooks start the server with `--prefer-offline`, so they use the version the server start already installed, and a hook never waits on the network when the package is in the cache.
 
 ## Usage
 
@@ -111,7 +111,15 @@ A listened run only reads. It may use the Tellagen diagnosis tools (so it writes
 | `tellagen_build_source_link` | Build a Grafana or GitHub link for an evidence ref |
 | `tellagen_get_context_attachment` | Read a screenshot a responder added to a run |
 
-The server lists the `diagnosis` and `incidents` tools at the start (32 tools). Others (timeline, postmortem, settings) are listed when a task needs them: Claude calls `tellagen_enable_toolset`, or you set `TELLAGEN_TOOLSETS` (see the server's documentation). The server has 50 tools in all.
+The server lists the `diagnosis` and `incidents` tools at the start (37 tools, with the two that are always listed). Others (response, timeline, postmortem, settings) are listed when a task needs them: Claude calls `tellagen_enable_toolset`, or you set `TELLAGEN_TOOLSETS` (see the server's documentation). The server has 70 tools in all.
+
+### Response (off by default)
+
+The `response` toolset is for work on an incident outside a diagnosis run. Turn it on with `TELLAGEN_TOOLSETS` (for example `diagnosis,incidents,response`) or let Claude call `tellagen_enable_toolset` with `response`.
+
+- **An agent does alone:** read the incident brief, add a timeline entry, an action item with no owner or an affected customer, and keep the situation report in the incident channel current.
+- **An agent proposes, and a person accepts in Tellagen:** a severity, a status (resolve or close), a role and an update for stakeholders.
+- It never accepts a root cause or a proposal. The [server README](https://github.com/Tellagen/tellagen-mcp-server#response) lists the tools and the rules.
 
 ## Works with your existing tools
 
