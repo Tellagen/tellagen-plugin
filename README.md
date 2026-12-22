@@ -39,6 +39,7 @@ Create the key in **Settings > API Keys** with the **Local Diagnosis** preset, w
 - **`/tellagen:diagnose [run or incident]`**: find the run that waits for you in Tellagen and diagnose it. With no argument it takes the run that waits.
 - **`/tellagen:check-tools`**: recheck which tools this client can use (Grafana, Kubernetes, GitHub, docs) and tell Tellagen, so the tools table in settings is current. Needs `@tellagen/mcp-server` 0.6.0 or newer.
 - **Investigation skill** (`/tellagen:investigate`): the workflow for a full diagnosis.
+- **Overview skill** (`/tellagen:overview`): what Tellagen is for and how to connect a client.
 - **Hooks**: a session start check, and the recording of Grafana, GitHub, `kubectl` and `gh` calls as steps (see "Hooks" below).
 
 ## Which server version
@@ -111,7 +112,7 @@ A listened run only reads. It may use the Tellagen diagnosis tools (so it writes
 | `tellagen_build_source_link` | Build a Grafana or GitHub link for an evidence ref |
 | `tellagen_get_context_attachment` | Read a screenshot a responder added to a run |
 
-The server lists the `diagnosis` and `incidents` tools at the start (37 tools, with the two that are always listed). Others (response, timeline, postmortem, settings) are listed when a task needs them: Claude calls `tellagen_enable_toolset`, or you set `TELLAGEN_TOOLSETS` (see the server's documentation). The server has 70 tools in all.
+The server lists the `diagnosis` and `incidents` tools at the start (37 tools, with the two that are always listed). Others (response, timeline, postmortem, settings) are listed when a task needs them: Claude calls `tellagen_enable_toolset`, or you set `TELLAGEN_TOOLSETS` (see the server's documentation). Server 0.13 has 66 tools in all.
 
 ### Response (off by default)
 
@@ -132,6 +133,18 @@ The plugin composes with any MCP servers you already have configured. Claude wil
 - **Kubernetes** — pod restarts, OOMKills, events
 
 No extra configuration on the Tellagen side — just install the vendor MCP servers and Claude uses them.
+
+## Privacy Policy
+
+The [Tellagen Privacy Policy](https://tellagen.com/privacy) covers what Tellagen does with data in your workspace. This section says what the plugin on your computer sends and stores.
+
+- **Where data goes.** To your Tellagen workspace, at the address of your sign-in or in `TELLAGEN_API_URL`. A sign-in starts at `https://api.tellagen.com` unless you give another address. The plugin and the server send no usage statistics to anyone. A Grafana health check of the server calls your own Grafana. `npx` downloads the server package from the npm registry.
+- **What the tools send.** What Claude writes with them: findings, evidence (queries, log lines, links), trace steps, figures, timeline entries, proposals and postmortem text. With each request the server sends the name and version of your client, the server version, a random session ID and the name of this computer (`TELLAGEN_COMPUTER_NAME` replaces it).
+- **What the hooks send.** The session start line reads only files on your computer. The step recording is described under "Hooks" above, and you can turn it off.
+- **What stays on your computer.** The key is in your system keychain, or in a file that only your user can read. The folder `~/.tellagen` holds the workspace addresses and the state of the open run, and with listening on, the logs of each listened run. A screenshot that Claude reads goes to a temporary folder.
+- **The model.** Text that Claude reads from Tellagen goes to Anthropic, under the terms of your Claude account.
+
+`npx @tellagen/mcp-server logout` removes the key from this computer.
 
 ## Requirements
 

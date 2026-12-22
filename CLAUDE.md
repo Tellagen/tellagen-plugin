@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Guidance for an agent that changes this repository: the Tellagen plugin for Claude Code. It holds no code of its own. It starts `@tellagen/mcp-server` (from `Tellagen/tellagen-mcp-server`), adds three commands and one skill, and records steps through hooks.
+Guidance for an agent that changes this repository: the Tellagen plugin for Claude Code. It holds no code of its own. It starts `@tellagen/mcp-server` (from `Tellagen/tellagen-mcp-server`), adds three commands and two skills, and records steps through hooks.
 
 ## What is here
 
@@ -8,6 +8,7 @@ Guidance for an agent that changes this repository: the Tellagen plugin for Clau
 - `.mcp.json`: how the client starts the server.
 - `hooks/hooks.json`: the session start line and the step recording, each a call of the same server package.
 - `commands/`: `/tellagen:connect`, `/tellagen:diagnose`, `/tellagen:check-tools`.
+- `skills/overview/SKILL.md`: what Tellagen is for and how to connect. It holds use cases and connection steps only, no tool reference.
 - `skills/investigate/SKILL.md`: the short version of the server's guide. The sections "Diagnosis structure" and "Regression and CI failures" say the same as the guide (`SKILL.md` in the server repository), so change both together.
 
 ## Things that move together
