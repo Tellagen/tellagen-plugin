@@ -9,7 +9,7 @@ Investigate an active incident with the Tellagen MCP tools and any vendor MCP to
 
 The user can give an incident ID or say "investigate incident #42". If there is no incident ID, use `tellagen_list_incidents` to show active incidents and ask which one to investigate. If the user says "diagnose" and gives no ID, a run may already wait for them: call `tellagen_next_investigation` first (the command `/tellagen:diagnose` does this). After a restart of the client, call `tellagen_resume`.
 
-The server lists only the tools a diagnosis needs (the `diagnosis` and `incidents` sets). If a task needs more, call `tellagen_enable_toolset` with `response` (work on an incident outside a run), `timeline` (edit timeline events), `postmortem` (postmortem proposals and runbook candidates) or `settings` (the tool check and run inspection), or `all`.
+In Claude Code every tool that the key can use is listed, so search for the tool you need. If only the `diagnosis` and `incidents` sets are listed (tool search is off, or `TELLAGEN_TOOLSETS` names them) and a task needs more, call `tellagen_enable_toolset` with `response` (work on an incident outside a run), `timeline` (edit timeline events), `postmortem` (postmortem proposals and runbook candidates) or `settings` (the tool check and run inspection), or `all`.
 
 Outside a diagnosis run, a severity, a status, a role and an update for stakeholders are proposals, and a person accepts them in Tellagen. Never look for another way to make such a change.
 

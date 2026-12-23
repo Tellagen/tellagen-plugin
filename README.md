@@ -44,7 +44,7 @@ Create the key in **Settings > API Keys** with the **Local Diagnosis** preset, w
 
 ## Which server version
 
-The plugin starts `@tellagen/mcp-server@^0.13.0`: the newest 0.13 release, and not a 0.14 or later one. A plugin that pins one exact server version goes stale (installed copies keep an old protocol and an old skill). A range that follows every release would let a breaking release reach the hooks at once, which run the server on each Grafana, GitHub, `kubectl` and `gh` call with access to your stored key. The caret range follows the fixes of 0.13 and stops at the next minor version, so a plugin update raises it on purpose. The hooks start the server with `--prefer-offline`, so they use the version the server start already installed, and a hook never waits on the network when the package is in the cache.
+The plugin starts `@tellagen/mcp-server@^0.14.0`: the newest 0.14 release, and not a 0.15 or later one. A plugin that pins one exact server version goes stale (installed copies keep an old protocol and an old skill). A range that follows every release would let a breaking release reach the hooks at once, which run the server on each Grafana, GitHub, `kubectl` and `gh` call with access to your stored key. The caret range follows the fixes of 0.14 and stops at the next minor version, so a plugin update raises it on purpose. The hooks start the server with `--prefer-offline`, so they use the version the server start already installed, and a hook never waits on the network when the package is in the cache.
 
 ## Usage
 
@@ -89,6 +89,9 @@ A listened run only reads. It may use the Tellagen diagnosis tools (so it writes
 | `tellagen_list_investigation_runs` | List investigation runs |
 | `tellagen_list_findings` | List findings for an incident |
 | `tellagen_get_finding` | Get a single finding with evidence refs |
+| `tellagen_list_similar_incidents` | Find earlier incidents like this one |
+| `tellagen_list_action_items` | List follow-up work |
+| `tellagen_get_postmortem` | Read a submitted postmortem |
 
 ### Write
 
@@ -112,11 +115,11 @@ A listened run only reads. It may use the Tellagen diagnosis tools (so it writes
 | `tellagen_build_source_link` | Build a Grafana or GitHub link for an evidence ref |
 | `tellagen_get_context_attachment` | Read a screenshot a responder added to a run |
 
-The server lists the `diagnosis` and `incidents` tools at the start (37 tools, with the two that are always listed). Others (response, timeline, postmortem, settings) are listed when a task needs them: Claude calls `tellagen_enable_toolset`, or you set `TELLAGEN_TOOLSETS` (see the server's documentation). Server 0.13 has 66 tools in all.
+The server has 70 tools. In Claude Code all of them are on at the start, because Claude Code searches for a tool when it needs it and does not load them all. With a key or a sign-in, the server lists only the tools that the key can use. If you turn tool search off (`ENABLE_TOOL_SEARCH=false`), only the `diagnosis` and `incidents` sets are on (42 tools, with the two that are always listed). Then Claude calls `tellagen_enable_toolset` for another set, or you set `TELLAGEN_TOOLSETS` (see the server's documentation).
 
-### Response (off by default)
+### Response
 
-The `response` toolset is for work on an incident outside a diagnosis run. Turn it on with `TELLAGEN_TOOLSETS` (for example `diagnosis,incidents,response`) or let Claude call `tellagen_enable_toolset` with `response`.
+The `response` toolset is for work on an incident outside a diagnosis run. It needs an agent key that an admin made in **Settings**, and a workspace with the agent tools turned on. If you set `TELLAGEN_TOOLSETS` or turn tool search off, add `response` there (for example `diagnosis,incidents,response`) or let Claude call `tellagen_enable_toolset` with `response`.
 
 - **An agent does alone:** read the incident brief, add a timeline entry, an action item with no owner or an affected customer, and keep the situation report in the incident channel current.
 - **An agent proposes, and a person accepts in Tellagen:** a severity, a status (resolve or close), a role and an update for stakeholders.
